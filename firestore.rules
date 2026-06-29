@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: wishes
+    // Document ID: auto-generated
+    // Fields:
+    //   - authorName: string (required, max 50 chars) - The name of the person leaving the wish.
+    //   - message: string (required, max 1000 chars) - The birthday message.
+    //   - createdAt: timestamp (required) - When the message was created.
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidWish() {
+      return hasRequiredFields(['authorName', 'message', 'createdAt']) &&
+             hasOnlyAllowedFields(['authorName', 'message', 'createdAt']) &&
+             validStringLength('authorName', 1, 50) &&
+             validStringLength('message', 1, 1000) &&
+             request.resource.data.createdAt is timestamp;
+    }
+
+    match /wishes/{wishId} {
+      // Allow anyone to read the wishes (it's a public birthday board)
+      allow read: if true;
+      
+      // Allow anyone to create a wish as long as it's valid
+      allow create: if isValidWish();
+      
+      // Do not allow updates or deletes
+      allow update, delete: if false;
+    }
+  }
+}

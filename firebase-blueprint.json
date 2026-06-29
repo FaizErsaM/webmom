@@ -1,0 +1,30 @@
+{
+  "entities": {
+    "BirthdayWish": {
+      "title": "Birthday Wish",
+      "description": "A heartfelt birthday message for Mom.",
+      "type": "object",
+      "properties": {
+        "authorName": {
+          "type": "string",
+          "description": "The name of the person leaving the wish."
+        },
+        "message": {
+          "type": "string",
+          "description": "The birthday message."
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "When the message was created."
+        }
+      },
+      "required": ["authorName", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/wishes/{wishId}": {
+      "schema": { "$ref": "#/entities/BirthdayWish" },
+      "description": "Collection of birthday wishes."
+    }
+  }
+}
